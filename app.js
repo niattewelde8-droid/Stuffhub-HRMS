@@ -8,6 +8,9 @@ app.use(cors());
 app.use(express.json());
 app.use('/api/auth', require('./routes/auth'));
 
+app.use('/api/employees', require('./routes/employees'));
+app.use('/api/users', require('./routes/users'));
+
 app.get('/api/health', (req, res) => {
   res.json({ status: 'StaffHub API is running' });
 });
@@ -21,5 +24,4 @@ if (process.env.MONGO_URI) {
 } else {
   console.log('No MONGO_URI yet - running without database');
 }
-
 app.listen(PORT, () => console.log('Server running on port ' + PORT));
