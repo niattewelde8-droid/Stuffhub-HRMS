@@ -20,7 +20,7 @@ router.put('/:id/role', async (req, res) => {
     if (req.params.id === String(req.user._id)) {
       return res.status(400).json({ message: 'You cannot change your own role' });
     }
-    const user = await User.findByIdAndUpdate(req.params.id, { role }, { new: true })
+    const user = await User.findByIdAndUpdate(req.params.id, { role }, { returnDocument: 'after' })
       .select('name email role');
     if (!user) return res.status(404).json({ message: 'User not found' });
     res.json(user);
