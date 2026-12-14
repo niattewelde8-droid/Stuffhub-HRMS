@@ -23,6 +23,7 @@ app.get('/api/health', (req, res) => {
   res.json({ status: 'StaffHub API is running' });
 });
 app.use('/', require('./routes/pages'));
+app.use('/', require('./routes/pages/employees'));
 
 const PORT = process.env.PORT || 5000;
 
