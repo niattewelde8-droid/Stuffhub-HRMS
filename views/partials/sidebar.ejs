@@ -1,1 +1,14 @@
-<aside class="sidebar" id="sidebar"><a class="brand" href="/dashboard">StaffHub</a><nav aria-label="Main navigation"><a href="/dashboard">Dashboard</a><% if (user && ['admin','hr_manager','payroll_officer','line_manager'].includes(user.role)) { %><a href="/employees">Employees</a><% } %><% if (user && user.role === 'admin') { %><a href="/api/users">User administration</a><% } %></nav><% if(user){ %><div class="sidebar-bottom"><span><%= user.name %></span><small><%= user.role.replace('_',' ') %></small><form method="post" action="/logout"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="link-button">Sign out</button></form></div><% } %></aside>
+<aside class="sidebar" id="sidebar" aria-label="Sidebar">
+  <a class="brand" href="/dashboard"><span class="brand-mark-small">S</span><span>Staff<span class="brand-light">Hub</span></span></a>
+  <p class="sidebar-caption">WORKSPACE</p>
+  <nav class="sidebar-nav" aria-label="Main navigation">
+    <a class="nav-link <%= currentPath === '/dashboard' ? 'active' : '' %>" href="/dashboard"><svg class="icon"><use href="#i-grid"/></svg><span>Dashboard</span></a>
+    <% if (user && ['admin','hr_manager','payroll_officer','line_manager'].includes(user.role)) { %>
+      <a class="nav-link <%= currentPath.startsWith('/employees') ? 'active' : '' %>" href="/employees"><svg class="icon"><use href="#i-people"/></svg><span>Employees</span></a>
+    <% } %>
+    <% if (user && user.role === 'admin') { %>
+      <a class="nav-link <%= currentPath.startsWith('/admin/users') ? 'active' : '' %>" href="/admin/users"><svg class="icon"><use href="#i-users"/></svg><span>User administration</span></a>
+    <% } %>
+  </nav>
+  <% if(user){ %><div class="sidebar-account"><div class="avatar avatar-small"><%= user.name.split(' ').map(part => part[0]).slice(0,2).join('').toUpperCase() %></div><div class="account-copy"><strong><%= user.name %></strong><span><%= user.role.replace('_',' ') %></span></div><form method="post" action="/logout"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="logout-button" aria-label="Sign out" title="Sign out"><svg class="icon"><use href="#i-logout"/></svg></button></form></div><% } %>
+</aside>

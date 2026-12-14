@@ -6,17 +6,19 @@ const { loadPageUser, pageLoginRequired, pageRole } = require('../../middleware/
 const { csrfToken, checkCsrf, flash, setFlash } = require('../../utils/pages');
 const router = express.Router();
 router.use(loadPageUser, csrfToken, flash);
+router.use((req, res, next) => { res.locals.currentPath = req.path; next(); });
 
 router.get('/employees', pageLoginRequired, pageRole('admin','hr_manager','payroll_officer','line_manager'), async (req, res) => {
   let filter = {};
-  if (req.user.role === 'line_manager') { const me = await Employee.findOne({ user: req.user._id }); filter = { manager: me ? me._id : null }; }
+  if (req.user.role === 'line_manager') { const me = await Employee.findOne({ user: req.user._id }); filter = me ? { manager: me._id } : { _id: null }; }
   const employees = await Employee.find(filter).sort('employeeNo').populate('manager', 'employeeNo firstName lastName');
   res.render('employees/index', { title: 'Employees', user: req.user, employees });
 });
-router.get('/employees/new', pageLoginRequired, pageRole('admin','hr_manager'), async (req, res) => res.render('employees/form', { title: 'Add employee', user: req.user, employee: {}, managers: await Employee.find({ status: { $ne:'exited' } }).sort('employeeNo') }));
-const employeeChecks = [body('firstName').trim().isLength({ min:1,max:80 }), body('lastName').trim().isLength({ min:1,max:80 }), body('phone').optional({values:'falsy'}).trim().isLength({max:30}), body('department').optional({values:'falsy'}).trim().isLength({max:100}), body('jobTitle').optional({values:'falsy'}).trim().isLength({max:100})];
+router.get('/employees/new', pageLoginRequired, pageRole('admin','hr_manager'), async (req, res) => res.render('employees/form', { title: 'Add employee', user: req.user, employee: {}, formErrors: {}, managers: await Employee.find({ status: { $ne:'exited' } }).sort('employeeNo') }));
+const employeeChecks = [body('firstName').trim().isLength({ min:1,max:80 }), body('lastName').trim().isLength({ min:1,max:80 }), body('phone').optional({values:'falsy'}).trim().isLength({max:30}), body('department').optional({values:'falsy'}).trim().isLength({max:100}), body('jobTitle').optional({values:'falsy'}).trim().isLength({max:100}), body('manager').optional({values:'falsy'}).isMongoId(), body('startDate').optional({values:'falsy'}).isISO8601(), body('status').optional({values:'falsy'}).isIn(['onboarding','active','offboarding','exited'])];
 router.post('/employees', pageLoginRequired, pageRole('admin','hr_manager'), checkCsrf, ...employeeChecks, async (req, res) => {
-  if (!validationResult(req).isEmpty()) { setFlash(res, 'Please check the employee details.'); return res.redirect('/employees/new'); }
+  const errors = validationResult(req);
+  if (!errors.isEmpty()) return res.status(400).render('employees/form', { title: 'Add employee', user: req.user, employee: req.body, formErrors: errors.mapped(), managers: await Employee.find({ status: { $ne:'exited' } }).sort('employeeNo') });
   try {
     const employee = await Employee.create({ firstName:req.body.firstName,lastName:req.body.lastName,phone:req.body.phone,department:req.body.department,jobTitle:req.body.jobTitle,startDate:req.body.startDate||undefined,status:req.body.status||'onboarding',manager:req.body.manager||undefined,employeeNo:'EMP'+String((await Employee.countDocuments())+1).padStart(4,'0') });
     setFlash(res,'Employee record created.'); res.redirect('/employees/'+employee._id);
@@ -25,10 +27,16 @@ router.post('/employees', pageLoginRequired, pageRole('admin','hr_manager'), che
 router.get('/employees/:id/edit', pageLoginRequired, pageRole('admin','hr_manager'), async (req,res) => {
   const employee=await Employee.findById(req.params.id);
   if(!employee)return res.status(404).render('error',{title:'Not found',message:'Employee record not found.',user:req.user});
-  res.render('employees/form',{title:'Edit employee',user:req.user,employee,managers:await Employee.find({_id:{$ne:employee._id},status:{$ne:'exited'}}).sort('employeeNo')});
+  res.render('employees/form',{title:'Edit employee',user:req.user,employee,formErrors:{},managers:await Employee.find({_id:{$ne:employee._id},status:{$ne:'exited'}}).sort('employeeNo')});
 });
 router.post('/employees/:id', pageLoginRequired, pageRole('admin','hr_manager'), checkCsrf, ...employeeChecks, async (req,res) => {
-  if(!validationResult(req).isEmpty()){setFlash(res,'Please check the employee details.');return res.redirect('/employees/'+req.params.id+'/edit');}
+  const errors=validationResult(req);
+  if(!errors.isEmpty()){
+    const current=await Employee.findById(req.params.id);
+    if(!current)return res.status(404).render('error',{title:'Not found',message:'Employee record not found.',user:req.user});
+    const managers=await Employee.find({_id:{$ne:current._id},status:{$ne:'exited'}}).sort('employeeNo');
+    return res.status(400).render('employees/form',{title:'Edit employee',user:req.user,employee:{...req.body,_id:current._id},formErrors:errors.mapped(),managers});
+  }
   try {
     await Employee.findByIdAndUpdate(req.params.id,{firstName:req.body.firstName,lastName:req.body.lastName,phone:req.body.phone,department:req.body.department,jobTitle:req.body.jobTitle,startDate:req.body.startDate||null,status:req.body.status,manager:req.body.manager||null},{returnDocument:'after',runValidators:true});
     setFlash(res,'Employee record updated.');res.redirect('/employees/'+req.params.id);
