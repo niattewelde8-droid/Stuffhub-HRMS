@@ -56,7 +56,7 @@ router.get('/:id', async (req, res) => {
 // Update job details (HR only)
 router.put('/:id', requireRole('admin', 'hr_manager'), async (req, res) => {
   try {
-    const emp = await Employee.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true });
+    const emp = await Employee.findByIdAndUpdate(req.params.id, req.body, { returnDocument: 'after', runValidators: true });
     if (!emp) return res.status(404).json({ message: 'Not found' });
     res.json(emp);
   } catch (err) {
@@ -70,7 +70,7 @@ router.put('/:id/salary', requireRole('hr_manager', 'payroll_officer'), async (r
     const salary = await Salary.findOneAndUpdate(
       { employee: req.params.id },
       { ...req.body, employee: req.params.id },
-      { new: true, upsert: true, runValidators: true }
+      { returnDocument: 'after', upsert: true, runValidators: true }
     );
     res.json(salary);
   } catch (err) {
