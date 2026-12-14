@@ -4,10 +4,11 @@ const { rateLimit } = require('express-rate-limit');
 const jwt = require('jsonwebtoken');
 const User = require('../../models/User');
 const Employee = require('../../models/Employee');
-const { loadPageUser, pageLoginRequired } = require('../../middleware/pageAuth');
+const { loadPageUser, pageLoginRequired, pageRole } = require('../../middleware/pageAuth');
 const { csrfToken, checkCsrf, flash, setFlash } = require('../../utils/pages');
 const router = express.Router();
 router.use(loadPageUser, csrfToken, flash);
+router.use((req, res, next) => { res.locals.currentPath = req.path; next(); });
 const loginLimiter = rateLimit({ windowMs: 60000, limit: 5, standardHeaders: true, legacyHeaders: false });
 const tokenFor = user => jwt.sign({ id: user._id, role: user.role }, process.env.JWT_SECRET, { expiresIn: '1d' });
 
@@ -31,5 +32,23 @@ router.post('/register', checkCsrf, body('name').trim().isLength({ min: 2, max: 
   } catch { setFlash(res, 'That email is already registered.'); res.redirect('/register'); }
 });
 router.post('/logout', checkCsrf, (req, res) => { res.clearCookie('token'); res.redirect('/login'); });
-router.get('/dashboard', pageLoginRequired, async (req, res) => res.render('dashboard', { title: 'Dashboard', user: req.user, employee: await Employee.findOne({ user: req.user._id }) }));
+router.get('/dashboard', pageLoginRequired, async (req, res) => {
+  const employee = await Employee.findOne({ user: req.user._id }).populate('manager', 'employeeNo firstName lastName');
+  const isManager = req.user.role === 'line_manager';
+  const scope = isManager ? (employee ? { manager: employee._id } : { _id: null }) : {};
+  const canSeeCompany = ['admin', 'hr_manager'].includes(req.user.role);
+  const [total, onboarding, active, offboarding, exited, userAccounts, team] = await Promise.all([
+    Employee.countDocuments(scope),
+    Employee.countDocuments({ ...scope, status: 'onboarding' }),
+    Employee.countDocuments({ ...scope, status: 'active' }),
+    Employee.countDocuments({ ...scope, status: 'offboarding' }),
+    Employee.countDocuments({ ...scope, status: 'exited' }),
+    canSeeCompany ? User.countDocuments() : Promise.resolve(null),
+    isManager ? Employee.find(scope).sort('employeeNo').select('employeeNo firstName lastName department jobTitle status') : Promise.resolve([]),
+  ]);
+  const stats = { total, onboarding, active, offboarding, exited, userAccounts };
+  res.render('dashboard', { title: 'Dashboard', user: req.user, employee, stats, team, canSeeCompany, isManager });
+});
+
+router.use(require('./admin'));
 module.exports = router;

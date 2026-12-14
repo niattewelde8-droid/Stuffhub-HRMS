@@ -1,1 +1,25 @@
-<%- include('../partials/head', {title}) %><div class="auth-layout"><main class="auth-card"><div class="brand-mark">StaffHub</div><h1>Create your account</h1><p class="muted">The first account is set as administrator.</p><%- include('../partials/flash') %><form method="post" action="/register"><input type="hidden" name="_csrf" value="<%= csrf %>"><label>Full name<input name="name" minlength="2" maxlength="100" autocomplete="name" required></label><label>Email<input type="email" name="email" autocomplete="email" required></label><label>Password<input type="password" name="password" minlength="8" autocomplete="new-password" required></label><button class="button primary full">Create account</button></form><p class="muted">Already registered? <a href="/login">Sign in</a></p></main></div><%- include('../partials/footer') %>
+<%- include('../partials/head', {title}) %>
+<main class="auth-screen">
+  <div class="ambient ambient-coral" aria-hidden="true"></div><div class="ambient ambient-slate" aria-hidden="true"></div>
+  <section class="auth-stage register-stage" aria-labelledby="auth-title">
+    <div class="lamp-wrap"><button class="lamp-control" type="button" aria-label="Toggle the reading lamp" aria-pressed="true"><svg viewBox="0 0 72 92" aria-hidden="true"><path class="lamp-cord" d="M36 0v23"/><path class="lamp-shade" d="M17 24h38l-6 21H23l-6-21Z"/><path class="lamp-edge" d="M13 46h46"/><circle class="lamp-bulb" cx="36" cy="47" r="4"/></svg><span class="lamp-cone"></span></button></div>
+    <div class="auth-card glass-card">
+      <a class="auth-brand" href="/login" aria-label="StaffHub home"><span class="brand-mark-small">S</span>Staff<span>Hub</span></a>
+      <p class="auth-kicker"><svg class="icon"><use href="#i-spark"/></svg> PEOPLE, IN SYNC</p>
+      <h1 id="auth-title">Make room to grow<span class="coral-dot">.</span></h1>
+      <p class="auth-subtitle">Create your StaffHub account. Your people, in one place.</p>
+      <%- include('../partials/flash') %>
+      <form method="post" action="/register" class="auth-form">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <label class="sr-only" for="register-name">Full name</label><div class="input-shell"><svg class="icon"><use href="#i-user"/></svg><input id="register-name" name="name" minlength="2" maxlength="100" autocomplete="name" placeholder="Full name" required></div>
+        <label class="sr-only" for="register-email">Email</label><div class="input-shell"><svg class="icon"><use href="#i-mail"/></svg><input id="register-email" type="email" name="email" autocomplete="email" placeholder="Work email address" required></div>
+        <label class="sr-only" for="register-password">Password</label><div class="input-shell"><svg class="icon"><use href="#i-lock"/></svg><input id="register-password" type="password" name="password" minlength="8" autocomplete="new-password" placeholder="Create a password" required><button class="password-toggle" type="button" data-password-toggle="register-password" aria-label="Show password" aria-pressed="false"><svg class="icon"><use href="#i-eye"/></svg></button></div>
+        <button class="button primary auth-submit" type="submit" data-loading-text="Creating account…"><span>Create account</span><svg class="icon"><use href="#i-arrow"/></svg></button>
+      </form>
+      <p class="auth-footnote">Already have an account? <a href="/login">Sign in <span aria-hidden="true">→</span></a></p>
+      <div class="auth-security"><span class="security-dot"></span> Your work, thoughtfully organized</div>
+    </div>
+    <p class="auth-copyright">STAFFHUB <span>·</span> PEOPLE OPERATIONS</p>
+  </section>
+</main>
+<%- include('../partials/footer') %>
