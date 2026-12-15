@@ -9,6 +9,7 @@ const employeeSchema = new mongoose.Schema({
   department: String,
   jobTitle: String,
   manager: { type: mongoose.Schema.Types.ObjectId, ref: 'Employee' },
+  hiredFromApplication: { type: mongoose.Schema.Types.ObjectId, ref: 'Application', unique: true, sparse: true },
   startDate: Date,
   status: {
     type: String,
