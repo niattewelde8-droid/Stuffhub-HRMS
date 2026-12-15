@@ -23,7 +23,7 @@ router.post('/login', loginLimiter, checkCsrf, body('email').isEmail().normalize
   const user = valid ? await User.findOne({ email: req.body.email }).select('+password') : null;
   if (!user || !user.isActive || !(await user.matchPassword(req.body.password))) { setFlash(res, 'Email or password is incorrect.'); return res.redirect('/login'); }
   res.cookie('token', tokenFor(user), { httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production', maxAge: 86400000 });
-  res.redirect('/dashboard');
+  res.redirect(user.mustChangePassword ? '/change-password' : '/dashboard');
 });
 router.get('/register', (req, res) => res.render('auth/register', { title: 'Create account', user: req.user }));
 router.post('/register', checkCsrf, body('name').trim().isLength({ min: 2, max: 100 }), body('email').isEmail().normalizeEmail(), body('password').isLength({ min: 8, max: 100 }), async (req, res) => {
@@ -51,7 +51,7 @@ router.get('/dashboard', pageLoginRequired, async (req, res) => {
     Employee.countDocuments({ ...scope, status: 'offboarding' }),
     Employee.countDocuments({ ...scope, status: 'exited' }),
     canSeeCompany ? User.countDocuments() : Promise.resolve(null),
-    isManager ? Employee.find(scope).sort('employeeNo').select('employeeNo firstName lastName department jobTitle status') : Promise.resolve([]),
+    isManager ? Employee.find({ ...scope, status: { $ne: 'exited' } }).sort('employeeNo').select('employeeNo firstName lastName department jobTitle status') : Promise.resolve([]),
   ]);
   const stats = { total, onboarding, active, offboarding, exited, userAccounts };
   res.render('dashboard', { title: 'Dashboard', user: req.user, employee, stats, team, canSeeCompany, isManager, attendanceToday, attendanceDayKey, attendanceIsWorkingDay: isWorkingDay(attendanceDayKey), onLeaveToday, formatKampala });
@@ -60,4 +60,5 @@ router.get('/dashboard', pageLoginRequired, async (req, res) => {
 router.use(require('./admin'));
 router.use(require('./attendance'));
 router.use(require('./leave'));
+router.use(require('./recruitment'));
 module.exports = router;
