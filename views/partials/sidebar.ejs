@@ -7,6 +7,9 @@
       <a class="nav-link <%= currentPath.startsWith('/employees') ? 'active' : '' %>" href="/employees"><svg class="icon"><use href="#i-people"/></svg><span>Employees</span></a>
     <% } %>
     <a class="nav-link <%= currentPath.startsWith('/attendance') && !currentPath.startsWith('/attendance/team') && !currentPath.startsWith('/attendance/report') ? 'active' : '' %>" href="/attendance"><svg class="icon"><use href="#i-clock"/></svg><span>My attendance</span></a>
+    <a class="nav-link <%= currentPath.startsWith('/leave') && !currentPath.startsWith('/leave/team') && !currentPath.startsWith('/leave/overview') ? 'active' : '' %>" href="/leave"><svg class="icon"><use href="#i-calendar"/></svg><span>My leave</span></a>
+    <% if (user && user.role === 'line_manager') { %><a class="nav-link <%= currentPath.startsWith('/leave/team') ? 'active' : '' %>" href="/leave/team"><svg class="icon"><use href="#i-check"/></svg><span>Team requests</span></a><% } %>
+    <% if (user && ['admin','hr_manager'].includes(user.role)) { %><a class="nav-link <%= currentPath.startsWith('/leave/overview') ? 'active' : '' %>" href="/leave/overview"><svg class="icon"><use href="#i-grid"/></svg><span>Leave overview</span></a><% } %>
     <% if (user && user.role === 'line_manager') { %><a class="nav-link <%= currentPath.startsWith('/attendance/team') ? 'active' : '' %>" href="/attendance/team"><svg class="icon"><use href="#i-people"/></svg><span>Team attendance</span></a><% } %>
     <% if (user && ['admin','hr_manager'].includes(user.role)) { %><a class="nav-link <%= currentPath.startsWith('/attendance/report') ? 'active' : '' %>" href="/attendance/report"><svg class="icon"><use href="#i-grid"/></svg><span>Attendance report</span></a><% } %>
     <% if (user && user.role === 'admin') { %>

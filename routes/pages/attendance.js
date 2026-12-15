@@ -1,5 +1,7 @@
 const express = require('express');
 const Attendance = require('../../models/Attendance');
+const LeaveDay = require('../../models/LeaveDay');
+const LeaveRequest = require('../../models/LeaveRequest');
 const Employee = require('../../models/Employee');
 const { pageLoginRequired, pageRole } = require('../../middleware/pageAuth');
 const { checkCsrf, setFlash } = require('../../utils/pages');
@@ -20,7 +22,7 @@ router.get('/attendance', async (req, res) => {
   ]) : [null, []];
   res.render('attendance/mine', {
     title: 'My attendance', user: req.user, employee, today, history, dayKey,
-    isWorkingDay: isWorkingDay(dayKey), formatKampala,
+    isWorkingDay: isWorkingDay(dayKey), onLeaveToday: Boolean(today && today.status === 'on_leave'), formatKampala,
   });
 });
 
@@ -29,6 +31,8 @@ router.post('/attendance/check-in', checkCsrf, async (req, res) => {
   if (!employee) { setFlash(res, 'Your account is not linked to an employee record yet.'); return backToAttendance(res); }
   const details = attendanceForCheckIn();
   if (!isWorkingDay(details.dayKey)) { setFlash(res, 'Check-in is not available on weekends, public holidays, or scheduled days off.'); return backToAttendance(res); }
+  const reservedLeave = await LeaveDay.findOne({ employee: employee._id, dayKey: details.dayKey });
+  if (reservedLeave && await LeaveRequest.exists({ _id: reservedLeave.request, status: 'approved' })) { setFlash(res, 'You have approved leave recorded for today.'); return backToAttendance(res); }
   const existing = await Attendance.findOne({ employee: employee._id, dayKey: details.dayKey });
   if (existing) { setFlash(res, checkedInMessage(existing)); return backToAttendance(res); }
   try {

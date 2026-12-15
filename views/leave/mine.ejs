@@ -1,0 +1,28 @@
+<%- include('../partials/head', {title}) %>
+<button class="drawer-toggle" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><span></span><span></span><span></span></button><div class="drawer-scrim" data-drawer-close></div><%- include('../partials/sidebar') %>
+<main class="main app-main leave-page">
+  <header class="topbar"><div class="topbar-copy"><span class="topbar-label">STAFFHUB / TIME AWAY</span><p class="topbar-date"><svg class="icon"><use href="#i-calendar"/></svg><%= new Intl.DateTimeFormat('en-UG',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'Africa/Kampala'}).format(new Date()) %></p></div><div class="topbar-user"><div class="topbar-greeting"><span>Welcome back,</span><strong><%= user.name.split(' ')[0] %></strong></div><div class="avatar"><%= user.name.split(' ').map(part=>part[0]).slice(0,2).join('').toUpperCase() %></div></div></header>
+  <%- include('../partials/flash') %>
+  <header class="welcome-row page-welcome"><div><p class="eyebrow">TIME TO RESET</p><h1>My leave<span class="coral-dot">.</span></h1><p class="muted">See your allowance, plan time away, and follow each request.</p></div><div class="welcome-stamp"><svg class="icon"><use href="#i-calendar"/></svg><span><%= year %> balance</span></div></header>
+  <% if(employee){ %>
+    <section class="leave-balance-grid" aria-label="Leave balances for <%= year %>">
+      <% balances.forEach(balance=>{ %><article class="panel leave-balance-card"><div class="leave-card-heading"><span class="kpi-icon kpi-icon-coral"><svg class="icon"><use href="#i-calendar"/></svg></span><span class="badge active"><%= balance.type %></span></div><strong class="leave-available"><%= balance.available === null ? '∞' : balance.available %></strong><span class="kpi-label">available working days</span><div class="leave-balance-meta"><span>Allocated <b><%= balance.allocated === null ? 'Unlimited' : balance.allocated %></b></span><span>Used <b><%= balance.used %></b></span><span>Pending <b><%= balance.pending %></b></span></div></article><% }) %>
+    </section>
+    <section class="panel form-panel leave-form-panel">
+      <div class="form-section-heading"><span class="form-step">01</span><div><h2>Request time away</h2><p>Working days exclude weekends and configured public holidays.</p></div></div>
+      <form method="post" action="/leave/requests" data-leave-calculator data-holidays='<%= JSON.stringify(holidays.concat(nonWorkingDays)) %>' data-working-days='<%= JSON.stringify(workingDays) %>'>
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <div class="form-grid">
+          <label>Leave type<select name="type" required><% leaveTypes.forEach(type=>{ %><option value="<%= type %>"><%= type.charAt(0).toUpperCase()+type.slice(1) %> leave</option><% }) %></select></label>
+          <label>Start date<input type="date" name="startDate" data-leave-start min="<%= today %>" required></label>
+          <label>End date<input type="date" name="endDate" data-leave-end required></label>
+          <label class="leave-reason">Reason <span class="muted">(optional)</span><textarea name="reason" rows="3" maxlength="1000" placeholder="Add a note for your approver"></textarea></label>
+        </div>
+        <div class="leave-calculated" aria-live="polite"><span class="kpi-icon"><svg class="icon"><use href="#i-clock"/></svg></span><span><strong data-leave-days>0 working days</strong><small>Live estimate based on your selected dates</small></span></div>
+        <div class="form-actions"><p><svg class="icon"><use href="#i-lock"/></svg> Your available balance is checked when you submit.</p><button class="button primary"><span>Submit request</span><svg class="icon"><use href="#i-arrow"/></svg></button></div>
+      </form>
+    </section>
+  <% } else { %><section class="empty-state panel"><span class="empty-illustration"><svg class="icon"><use href="#i-user"/></svg></span><p class="eyebrow">EMPLOYEE PROFILE</p><h2>Your leave balance is being prepared</h2><p>Once your account is linked to an employee record, your leave tools will appear here.</p></section><% } %>
+  <section class="panel directory-panel leave-history"><div class="directory-toolbar"><div class="directory-title"><p class="eyebrow">YOUR TIME AWAY</p><h2>Request history</h2></div><span class="history-range"><%= requests.length %> recent requests</span></div><div class="table-wrap"><table class="people-table"><thead><tr><th>TYPE</th><th>DATES</th><th>DAYS</th><th>STATUS</th><th>ACTION</th></tr></thead><tbody><% requests.forEach(request=>{ %><tr><td><strong><%= request.type %></strong></td><td><%= request.startDate %> – <%= request.endDate %></td><td><%= request.workingDays %></td><td><span class="badge leave-status-<%= request.status %>"><%= request.status.replace('_',' ') %></span><% if(request.rejectionComment){ %><small class="leave-comment"><%= request.rejectionComment %></small><% } %></td><td><% if(['pending_manager','pending_hr','approved'].includes(request.status)&&request.startDate>=today){ %><form method="post" action="/leave/requests/<%= request._id %>/cancel"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="button quiet-button leave-cancel">Cancel</button></form><% } else { %><span class="muted">—</span><% } %></td></tr><% }) %><% if(!requests.length){ %><tr><td colspan="5"><div class="empty-inline"><span class="empty-illustration small"><svg class="icon"><use href="#i-calendar"/></svg></span><div><strong>No leave requests yet</strong><p>Your requests and their progress will appear here.</p></div></div></td></tr><% } %></tbody></table></div></section>
+</main>
+<%- include('../partials/footer') %>

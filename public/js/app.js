@@ -94,4 +94,41 @@ document.addEventListener('DOMContentLoaded', () => {
       window.history.replaceState(null, '', `#${tab.dataset.profileTab}`);
     }));
   }
+
+  document.querySelectorAll('[data-leave-calculator]').forEach((form) => {
+    const start = form.querySelector('[data-leave-start]');
+    const end = form.querySelector('[data-leave-end]');
+    const output = form.querySelector('[data-leave-days]');
+    const holidays = new Set(JSON.parse(form.dataset.holidays || '[]'));
+    const workingDays = new Set(JSON.parse(form.dataset.workingDays || '[1,2,3,4,5]'));
+    const update = () => {
+      if (start && end && start.value) end.min = start.value;
+      let count = 0;
+      if (start?.value && end?.value && start.value <= end.value) {
+        const cursor = new Date(`${start.value}T12:00:00Z`);
+        const finish = new Date(`${end.value}T12:00:00Z`);
+        while (cursor <= finish) {
+          const key = cursor.toISOString().slice(0, 10);
+          if (workingDays.has(cursor.getUTCDay()) && !holidays.has(key)) count += 1;
+          cursor.setUTCDate(cursor.getUTCDate() + 1);
+        }
+      }
+      if (output) output.textContent = `${count} working ${count === 1 ? 'day' : 'days'}`;
+    };
+    start?.addEventListener('input', update);
+    end?.addEventListener('input', update);
+    update();
+  });
+
+  document.querySelectorAll('.leave-overview-decision').forEach((form) => {
+    const decision = form.querySelector('[name="decision"]');
+    const comment = form.querySelector('[data-rejection-comment]');
+    const updateRequired = () => {
+      if (!comment || !decision) return;
+      comment.required = decision.value === 'reject';
+      comment.placeholder = comment.required ? 'Reason for rejection (required)' : 'Optional approval comment';
+    };
+    decision?.addEventListener('change', updateRequired);
+    updateRequired();
+  });
 });
