@@ -7,6 +7,8 @@
 - `express-validator` for browser form validation.
 - `helmet` for common HTTP security headers.
 - `express-rate-limit` for the five-attempt-per-minute login limits.
+- `dayjs` with the UTC and timezone plugins for Kampala attendance day keys and time displays.
+- Attendance defaults to Monday–Friday, 09:00 start, and a 10-minute grace period. Populate `config/attendance.js` holiday and days-off date lists for the company's calendar.
 
 ## Implementation assumptions
 
