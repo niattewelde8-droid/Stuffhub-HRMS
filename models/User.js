@@ -12,6 +12,8 @@ const userSchema = new mongoose.Schema({
   password: { type: String, required: true, select: false },
   role: { type: String, enum: ROLES, default: 'applicant' },
   isActive: { type: Boolean, default: true },
+  mustChangePassword: { type: Boolean, default: false },
+  hiredFromApplication: { type: mongoose.Schema.Types.ObjectId, ref: 'Application', unique: true, sparse: true },
 }, { timestamps: true });
 
 userSchema.pre('save', async function () {
