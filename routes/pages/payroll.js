@@ -113,12 +113,12 @@ router.post('/payroll/adjustments', payrollRoles, checkCsrf,
     setFlash(res, 'Adjustment saved for a later payroll run.'); return res.redirect('/payroll');
   });
 
-router.get('/my-payslips', async (req, res) => {
+router.get('/my-payslips', pageRole('employee'), async (req, res) => {
   const employee = await Employee.findOne({ user: req.user._id });
   const slips = employee ? await Payslip.find({ employee: employee._id }).populate({ path: 'run', match: { status: 'locked' } }).sort({ year: -1, month: -1 }) : [];
   res.render('payroll/mine', { title: 'My payslips', user: req.user, slips: slips.filter(item => item.run) });
 });
-router.get('/my-payslips/:id', async (req, res) => {
+router.get('/my-payslips/:id', pageRole('employee'), async (req, res) => {
   const employee = await Employee.findOne({ user: req.user._id });
   const slip = employee ? await Payslip.findOne({ _id: req.params.id, employee: employee._id }).populate({ path: 'run', match: { status: 'locked' } }).populate('employee', 'employeeNo firstName lastName department') : null;
   if (!slip || !slip.run) return res.status(404).render('error', { title: 'Payslip unavailable', message: 'This payslip is not available.', user: req.user });
