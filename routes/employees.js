@@ -81,7 +81,7 @@ router.put('/:id/salary', requireRole('hr_manager', 'payroll_officer'), async (r
 router.get('/:id/salary', async (req, res) => {
   try {
     const me = await myRecord(req);
-    const isSelf = me && String(me._id) === req.params.id;
+    const isSelf = req.user.role === 'employee' && me && String(me._id) === req.params.id;
     const isPayroll = ['hr_manager', 'payroll_officer'].includes(req.user.role);
     if (!isSelf && !isPayroll) {
       return res.status(403).json({ message: 'You do not have permission' });

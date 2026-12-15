@@ -58,10 +58,11 @@ router.get('/dashboard', pageLoginRequired, async (req, res) => {
 });
 
 router.use(require('./admin'));
+router.use(require('./recruitment'));
 router.use(require('./attendance'));
 router.use(require('./leave'));
-router.use(require('./recruitment'));
 router.use(require('./payroll'));
 router.use(require('./assets'));
 router.use(require('./offboarding'));
+router.use(require('./audit'));
 module.exports = router;
