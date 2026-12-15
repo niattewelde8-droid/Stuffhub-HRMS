@@ -62,4 +62,5 @@ router.use(require('./attendance'));
 router.use(require('./leave'));
 router.use(require('./recruitment'));
 router.use(require('./payroll'));
+router.use(require('./assets'));
 module.exports = router;
