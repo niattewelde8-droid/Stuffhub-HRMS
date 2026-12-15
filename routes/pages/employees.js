@@ -11,6 +11,8 @@ router.use((req, res, next) => { res.locals.currentPath = req.path; next(); });
 router.get('/employees', pageLoginRequired, pageRole('admin','hr_manager','payroll_officer','line_manager'), async (req, res) => {
   let filter = {};
   if (req.user.role === 'line_manager') { const me = await Employee.findOne({ user: req.user._id }); filter = me ? { manager: me._id } : { _id: null }; }
+  if (req.query.status === 'exited' && req.user.role !== 'line_manager') filter.status = 'exited';
+  else filter.status = { $ne: 'exited' };
   const employees = await Employee.find(filter).sort('employeeNo').populate('manager', 'employeeNo firstName lastName');
   res.render('employees/index', { title: 'Employees', user: req.user, employees });
 });
@@ -49,11 +51,11 @@ router.get('/employees/:id', pageLoginRequired, async (req,res) => {
   const me=req.user.role==='line_manager'?await Employee.findOne({user:req.user._id}):null;
   const managed=Boolean(me&&String(employee.manager&&employee.manager._id||employee.manager)===String(me._id));
   if(!own&&!managed&&!['admin','hr_manager','payroll_officer'].includes(req.user.role))return res.status(403).render('error',{title:'Access denied',message:'You do not have permission to view this employee record.',user:req.user});
-  const salaryAllowed=own||['hr_manager','payroll_officer'].includes(req.user.role);
+  const salaryAllowed=(own&&req.user.role==='employee')||['hr_manager','payroll_officer'].includes(req.user.role);
   const salary=salaryAllowed?await Salary.findOne({employee:employee._id}):null;
   res.render('employees/show',{title:employee.firstName+' '+employee.lastName,user:req.user,employee,salary,salaryAllowed});
 });
-router.post('/employees/:id/salary',pageLoginRequired,pageRole('hr_manager','payroll_officer'),checkCsrf,body('baseSalaryUGX').isInt({min:0}),body('bankName').optional({values:'falsy'}).trim().isLength({max:100}),body('bankAccount').optional({values:'falsy'}).trim().isLength({max:40}),async(req,res)=>{
+router.post('/employees/:id/salary',pageLoginRequired,pageRole('hr_manager','payroll_officer'),checkCsrf,body('baseSalaryUGX').isInt({min:0}),body('bankName').optional({values:'falsy'}).trim().isLength({max:100}),body('bankAccount').optional({values:'falsy'}).trim().isLength({max:40}),body('nssfNo').optional({values:'falsy'}).trim().isLength({max:40}),async(req,res)=>{
   if(!validationResult(req).isEmpty()){setFlash(res,'Enter a valid whole-number salary.');return res.redirect('/employees/'+req.params.id);}
   await Salary.findOneAndUpdate({employee:req.params.id},{employee:req.params.id,baseSalaryUGX:Number(req.body.baseSalaryUGX),bankName:req.body.bankName,bankAccount:req.body.bankAccount,nssfNo:req.body.nssfNo},{upsert:true,returnDocument:'after',runValidators:true});
   setFlash(res,'Salary details saved.');res.redirect('/employees/'+req.params.id);
