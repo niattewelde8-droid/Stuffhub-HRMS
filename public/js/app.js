@@ -29,9 +29,21 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   document.querySelectorAll('.lamp-control').forEach((lamp) => {
+    const stage = lamp.closest('.auth-intro-stage');
+    const card = stage?.querySelector('.auth-card');
+    const setLampState = (isOn) => {
+      lamp.setAttribute('aria-pressed', String(isOn));
+      lamp.setAttribute('aria-expanded', String(isOn));
+      lamp.setAttribute('aria-label', isOn ? 'Turn the light off' : 'Turn the light on');
+      stage?.classList.toggle('is-closed', !isOn);
+      if (card) {
+        card.setAttribute('aria-hidden', String(!isOn));
+        card.inert = !isOn;
+      }
+    };
+    setLampState(lamp.getAttribute('aria-pressed') !== 'false');
     lamp.addEventListener('click', () => {
-      const isOn = lamp.getAttribute('aria-pressed') === 'true';
-      lamp.setAttribute('aria-pressed', String(!isOn));
+      setLampState(lamp.getAttribute('aria-pressed') !== 'true');
     });
   });
 

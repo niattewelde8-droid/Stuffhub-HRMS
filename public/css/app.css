@@ -54,3 +54,19 @@
 @media(max-width:760px){.career-grid,.search-results-grid{grid-template-columns:1fr}.public-careers-header{margin-bottom:28px}.public-careers-header .text-link{font-size:.7rem}.onboarding-task{align-items:flex-start;flex-wrap:wrap}.onboarding-task form{width:100%}.onboarding-task form input{max-width:none;flex:1}.payslip-card{padding:18px}.career-detail,.career-apply{padding:18px}}
 @media(max-width:520px){.career-card-footer{align-items:flex-start;flex-direction:column}.career-card-footer .button{width:100%}.public-careers-header .brand{padding-bottom:0;font-size:1rem}.application-reference{font-size:.85rem}.submission-card{padding:23px}.recruitment-board{grid-auto-columns:minmax(82vw,1fr)}.search-result-card{padding:14px}.payslip-card>header{flex-direction:column}.global-search{border-radius:16px}.global-search .button{padding-inline:12px}}
 @media print{body,.main{background:#fff!important;color:#111!important}.sidebar,.drawer-toggle,.drawer-scrim,.topbar,.no-print,.footer,.button{display:none!important}.main{margin:0!important;padding:0!important;overflow:visible!important}.payslip-card{max-width:none;border:0;box-shadow:none!important;padding:0}.payslip-card dt,.payslip-card .muted{color:#333!important}}
+
+/* Auth lamp and progressive card reveal */
+.auth-screen{overflow-x:hidden;overflow-y:auto}
+.auth-intro-stage .auth-card{transform:translateY(0) scale(1);opacity:1;transition:transform .56s cubic-bezier(.2,.78,.2,1),opacity .34s ease,visibility 0s linear 0s}
+.auth-intro-stage.is-closed .auth-card{transform:translateY(-42px) scale(.985);opacity:0;visibility:hidden;pointer-events:none;transition:transform .42s cubic-bezier(.35,0,.7,.3),opacity .24s ease,visibility 0s linear .42s}
+.auth-intro-stage .lamp-cone{transform-origin:top center;will-change:opacity,transform;animation:auth-lamp-in 1.15s cubic-bezier(.16,.75,.28,1) both}
+.auth-intro-stage .lamp-control[aria-pressed="false"] .lamp-cone{opacity:0;animation:none}
+.auth-intro-stage .lamp-control[aria-pressed="true"] .lamp-bulb{filter:drop-shadow(0 0 10px var(--accent-coral))}
+.auth-intro-stage .lamp-control[aria-pressed="false"] .lamp-bulb{filter:none;opacity:.7}
+.auth-intro-stage:not(.is-closed) .auth-card{box-shadow:var(--glass-shadow),0 16px 54px rgba(var(--coral-rgb),.13)}
+.auth-intro-stage .lamp-control{touch-action:manipulation}
+.auth-intro-stage .lamp-control:focus-visible{outline:3px solid var(--accent-coral);outline-offset:4px;border-radius:18px}
+@keyframes stage-enter{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes auth-lamp-in{from{opacity:0;transform:scaleY(.76)}to{opacity:1;transform:scaleY(1)}}
+@media(max-width:480px){.auth-screen{padding:24px 16px}.auth-stage{padding-top:136px}.lamp-wrap{height:190px}.lamp-control{min-width:44px;min-height:44px}.lamp-cone{left:-103px;width:292px}}
+@media(prefers-reduced-motion:reduce){.auth-intro-stage .auth-card,.auth-intro-stage .lamp-cone{animation:none!important;transition:none!important;transform:none!important}}

@@ -1,9 +1,9 @@
 <%- include('../partials/head', {title}) %>
 <main class="auth-screen">
   <div class="ambient ambient-coral" aria-hidden="true"></div><div class="ambient ambient-slate" aria-hidden="true"></div>
-  <section class="auth-stage" aria-labelledby="auth-title">
-    <div class="lamp-wrap"><button class="lamp-control" type="button" aria-label="Toggle the reading lamp" aria-pressed="true"><svg viewBox="0 0 72 92" aria-hidden="true"><path class="lamp-cord" d="M36 0v23"/><path class="lamp-shade" d="M17 24h38l-6 21H23l-6-21Z"/><path class="lamp-edge" d="M13 46h46"/><circle class="lamp-bulb" cx="36" cy="47" r="4"/></svg><span class="lamp-cone"></span></button></div>
-    <div class="auth-card glass-card">
+  <section class="auth-stage auth-intro-stage" aria-labelledby="auth-title">
+    <div class="lamp-wrap"><button class="lamp-control" type="button" aria-label="Turn the light off" aria-expanded="true" aria-pressed="true" aria-controls="auth-card"><svg viewBox="0 0 72 92" aria-hidden="true"><path class="lamp-cord" d="M36 0v23"/><path class="lamp-shade" d="M17 24h38l-6 21H23l-6-21Z"/><path class="lamp-edge" d="M13 46h46"/><circle class="lamp-bulb" cx="36" cy="47" r="4"/></svg><span class="lamp-cone" aria-hidden="true"></span></button></div>
+    <div class="auth-card glass-card" id="auth-card" aria-hidden="false">
       <a class="auth-brand" href="/login" aria-label="StaffHub home"><span class="brand-mark-small">S</span>Staff<span>Hub</span></a>
       <p class="auth-kicker"><svg class="icon"><use href="#i-spark"/></svg> PEOPLE, IN SYNC</p>
       <h1 id="auth-title">Welcome back<span class="coral-dot">.</span></h1>
